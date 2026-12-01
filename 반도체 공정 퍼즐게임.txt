@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>반도체 공정 퍼즐</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+body{min-height:100vh;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 50%,#312e81 100%);color:#e2e8f0;padding:40px 20px;}
+.wrap{max-width:800px;margin:0 auto;}
+h2{font-size:2rem;margin-bottom:12px;background:linear-gradient(90deg,#60a5fa,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.card{padding:20px 24px;border-radius:18px;margin-bottom:18px;background:rgba(255,255,255,.06);border:1px solid rgba(148,163,184,.25);backdrop-filter:blur(10px);line-height:1.7;color:#cbd5e1;}
+.stat{display:flex;gap:18px;color:#7dd3fc;font-weight:600;margin-bottom:14px;}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.slot{min-height:64px;padding:8px;border-radius:14px;border:2px dashed rgba(148,163,184,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;color:#64748b;text-align:center;transition:.3s;}
+.slot.cur{border-color:#22d3ee;color:#a5f3fc;box-shadow:0 0 18px rgba(34,211,238,.35);}
+.slot.fill{border:2px solid #a78bfa;background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(139,92,246,.35));color:#fff;font-weight:700;}
+.hint{font-size:1.05rem;color:#f1f5f9;}
+.hint b{color:#c4b5fd;}
+.chips{display:flex;flex-wrap:wrap;gap:10px;}
+.chip{padding:12px 18px;border-radius:999px;font-size:1rem;font-weight:600;cursor:pointer;color:#7dd3fc;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);transition:.3s;}
+.chip:hover{transform:translateY(-3px);border-color:#a78bfa;box-shadow:0 8px 20px rgba(167,139,250,.3);}
+.chip.bad{animation:sh .4s;background:rgba(244,63,94,.2);border-color:#fb7185;color:#fecdd3;}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.btn{margin-top:14px;padding:10px 20px;border:0;border-radius:12px;color:#fff;font-size:1rem;cursor:pointer;background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 6px 18px rgba(59,130,246,.4);transition:.3s;}
+.btn:hover{transform:translateY(-3px);}
+@media(max-width:520px){.slots{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>반도체 공정 퍼즐</h2>
+  <div class="stat"><span>⏱ <span id="t">0</span>초</span><span>❌ 실수 <span id="m">0</span></span></div>
+  <div class="slots" id="slots"></div>
+  <div class="card hint" id="hint"></div>
+  <div class="chips" id="chips"></div>
+  <div id="end"></div>
+</div>
+<script>
+const S=[
+["웨이퍼 제조","회로의 바탕이 되는 원판을 만드는 단계"],
+["산화","웨이퍼 표면에 절연 및 보호막을 입히는 과정"],
+["포토","감광액을 바르고 빛을 쬐어 회로 패턴을 새기는 공정"],
+["식각","불필요한 부분을 깎아내 회로의 밑그림을 완성하는 공정"],
+["증착·이온주입","얇은 막을 쌓고 불순물을 주입해 트랜지스터에 전기적 성질을 주는 단계"],
+["금속배선","소자 간 전기 통로를 연결하고 표면을 평탄화하는 공정"],
+["EDS","웨이퍼 상태의 칩을 전기적으로 검사해 불량품을 거르는 공정"],
+["패키징","칩을 잘라 외부 단자와 연결하고 수지로 감싸 출하하는 마지막 단계"]
+];
+let n,mis,sec,tm;
+const $=id=>document.getElementById(id);
+function start(){
+  n=0;mis=0;sec=0;clearInterval(tm);tm=setInterval(()=>{sec++;$('t').textContent=sec;},1000);
+  $('t').textContent=0;$('m').textContent=0;$('end').innerHTML='';
+  const order=[...S.keys()].sort(()=>Math.random()-.5);
+  $('chips').innerHTML=order.map(k=>'<button class="chip" data-k="'+k+'">'+S[k][0]+'</button>').join('');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>pick(c));
+  draw();
+}
+function draw(){
+  $('slots').innerHTML=S.map((s,k)=>'<div class="slot '+(k<n?'fill':k==n?'cur':'')+'">'+(k<n?(k+1)+'. '+s[0]:(k+1)+'단계')+'</div>').join('');
+  $('hint').innerHTML=n<8?'<b>'+(n+1)+'단계 힌트</b><br>'+S[n][1]+'. 어떤 공정일까요?':'🎉 모든 공정을 완성했어요!';
+}
+function pick(c){
+  if(+c.dataset.k===n){c.remove();n++;draw();if(n==8)finish();}
+  else{mis++;$('m').textContent=mis;c.classList.remove('bad');void c.offsetWidth;c.classList.add('bad');}
+}
+function finish(){
+  clearInterval(tm);
+  const r=mis==0?'완벽해요! 반도체 공정 박사님 🏆':mis<=3?'아주 잘했어요 👍':'한 번 더 도전해 볼까요? 📖';
+  $('end').innerHTML='<div class="card" style="text-align:center"><div style="font-size:1.4rem;color:#7dd3fc;font-weight:800">'+sec+'초 / 실수 '+mis+'번</div><p>'+r+'</p><button class="btn" id="rt">다시 도전</button></div>';
+  $('rt').onclick=start;
+}
+start();
+</script>
+</body>
+</html>
