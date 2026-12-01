@@ -15,7 +15,7 @@ https://saltlight123.github.io/ogaehwal-ft_project1/semiconductor-homepage/
 없음.
 
 ## 6. 팀원 및 역할
-이준하(saltlight123): 조장, 1. 반도체의 정의/종류
+이준하(saltlight123): 조장(발표), 1. 반도체의 정의/종류
 
 김연찬(kimchan0157): 3. 반도체의 공정
 
